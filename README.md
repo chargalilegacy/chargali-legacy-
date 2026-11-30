@@ -10,7 +10,7 @@ Independent private development and cultural initiative in **Chargali village, P
 - **Literary Initiative:** Narrative adaptations inspired by Vazha-Pshavela (*Host and Guest* and *The Fawn’s Tale* / *Uyun Al-Ghazal*)
 
 ## Official Links & Contact
-- **Google Maps:** https://maps.app.goo.gl/hKShgvBdNiuU8UCW7
+- **Google Maps:** https://maps.app.goo.gl/kDCUGxita14GNqf67
 - **WhatsApp:** https://wa.me/995599426782 (`+995 599 42 67 82`)
 - **Email:** chargalilegacy@gmail.com
 - **Blog:** https://chargali-legacy.blogspot.com/
