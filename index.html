@@ -282,6 +282,84 @@
             border-color: var(--gold);
         }
 
+        /* 6-საათიანი სინქრონიზაციის მოდელი */
+        .feed-cycle-box {
+            background: var(--card-soft);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 18px;
+            margin-bottom: 18px;
+        }
+        .feed-cycle-top {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 12px;
+            padding-bottom: 14px;
+            margin-bottom: 14px;
+            border-bottom: 1px solid var(--border-subtle);
+        }
+        .feed-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 7px 15px;
+            border-radius: 999px;
+            background: var(--gold-soft);
+            border: 1px solid rgba(212, 155, 106, 0.45);
+            color: var(--gold-bright);
+            font-size: 0.85rem;
+            font-weight: bold;
+        }
+        .feed-sync-meta {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 8px;
+        }
+        .feed-sync-time {
+            font-size: 0.9rem;
+            color: var(--ink);
+            line-height: 1.45;
+        }
+        .feed-sync-btn {
+            padding: 7px 16px;
+            border-radius: 999px;
+            background: transparent;
+            border: 1px solid rgba(212, 155, 106, 0.45);
+            color: var(--gold-bright);
+            font-size: 0.86rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .feed-sync-btn:hover {
+            background: var(--gold);
+            border-color: var(--gold);
+            color: #120e10;
+        }
+        .feed-standby-card {
+            background: var(--bg);
+            border: 1px solid rgba(212, 155, 106, 0.35);
+            border-radius: 8px;
+            padding: 18px;
+        }
+        .feed-standby-card h3 {
+            margin: 0 0 10px;
+            color: var(--ink);
+            font-size: 1.2rem;
+            line-height: 1.35;
+        }
+        .feed-standby-card p {
+            margin: 0 0 10px;
+            font-size: 0.94rem;
+            color: #e8e0dc;
+        }
+        .feed-standby-card p:last-child {
+            margin-bottom: 0;
+            color: var(--muted);
+        }
+
         /* სიახლეების ფანჯარა */
         .news-form {
             display: grid;
@@ -558,6 +636,22 @@
             <section>
                 <div class="sec-num">07 • სიახლეები</div>
                 <h2>სიახლეების ფანჯარა</h2>
+
+                <div class="feed-cycle-box">
+                    <div class="feed-cycle-top">
+                        <span class="feed-badge">Unified Feed Stand-By · 6h Cycle</span>
+                        <div class="feed-sync-meta">
+                            <span class="feed-sync-time" id="feedSyncTime-ka"></span>
+                            <button type="button" class="feed-sync-btn" onclick="triggerSixHourSync(true)">განახლება (6h Sync)</button>
+                        </div>
+                    </div>
+                    <div class="feed-standby-card">
+                        <h3>ამჟამად დამტკიცებული ჩანაწერები არ არის დატვირთული.</h3>
+                        <p>სერვერული წყაროების (UN Tourism, World Bank, AfDB, UNCTAD, UN, ITC და ოფიციალური ტურიზმის უწყებები) 6-საათიანი არხის მიერთების შემდეგ დადასტურებული პუბლიკაციები აქ გამოჩნდება.</p>
+                        <p>Categories: A. Global Economy &amp; Business · B. Tourism &amp; Travel · C. East Africa &amp; Georgia</p>
+                    </div>
+                </div>
+
                 <form class="news-form" id="newsForm-ka">
                     <input type="text" id="newsTitle-ka" placeholder="სათაური..." required>
                     <textarea id="newsBody-ka" placeholder="ტექსტი..." required></textarea>
@@ -719,6 +813,22 @@
             <section>
                 <div class="sec-num">07 · NEWS</div>
                 <h2>News Window</h2>
+
+                <div class="feed-cycle-box">
+                    <div class="feed-cycle-top">
+                        <span class="feed-badge">Unified Feed Stand-By · 6h Cycle</span>
+                        <div class="feed-sync-meta">
+                            <span class="feed-sync-time" id="feedSyncTime-en"></span>
+                            <button type="button" class="feed-sync-btn" onclick="triggerSixHourSync(true)">განახლება (6h Sync)</button>
+                        </div>
+                    </div>
+                    <div class="feed-standby-card">
+                        <h3>ამჟამად დამტკიცებული ჩანაწერები არ არის დატვირთული.</h3>
+                        <p>სერვერული წყაროების (UN Tourism, World Bank, AfDB, UNCTAD, UN, ITC და ოფიციალური ტურიზმის უწყებები) 6-საათიანი არხის მიერთების შემდეგ დადასტურებული პუბლიკაციები აქ გამოჩნდება.</p>
+                        <p>Categories: A. Global Economy &amp; Business · B. Tourism &amp; Travel · C. East Africa &amp; Georgia</p>
+                    </div>
+                </div>
+
                 <form class="news-form" id="newsForm-en">
                     <input type="text" id="newsTitle-en" placeholder="Title..." required>
                     <textarea id="newsBody-en" placeholder="Details..." required></textarea>
@@ -752,6 +862,60 @@
     </div>
 
     <script>
+        const SIX_HOURS_MS = 6 * 60 * 60 * 1000;
+        const FEED_CYCLE_KEY = 'chargaliLegacySubFeedCycle_6h_v2';
+
+        function formatClock12(dateObj) {
+            const h = dateObj.getHours();
+            const m = String(dateObj.getMinutes()).padStart(2, '0');
+            const period = h >= 12 ? 'PM' : 'AM';
+            const h12 = String(h % 12 || 12).padStart(2, '0');
+            return `${h12}:${m} ${period}`;
+        }
+
+        function loadFeedCycle() {
+            try {
+                const raw = localStorage.getItem(FEED_CYCLE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (parsed && typeof parsed.lastSync === 'number') return parsed;
+                }
+            } catch (e) {}
+            return { lastSync: Date.now() };
+        }
+
+        function saveFeedCycle(lastSync) {
+            try {
+                localStorage.setItem(FEED_CYCLE_KEY, JSON.stringify({ lastSync }));
+            } catch (e) {}
+        }
+
+        function renderFeedSync(lastSync) {
+            const stamp = lastSync || Date.now();
+            const lastStr = formatClock12(new Date(stamp));
+            const nextStr = formatClock12(new Date(stamp + SIX_HOURS_MS));
+
+            const kaEl = document.getElementById('feedSyncTime-ka');
+            const enEl = document.getElementById('feedSyncTime-en');
+            if (kaEl) {
+                kaEl.innerHTML = `ბოლო სინქრონიზაცია: ${lastStr} · შემდეგი 6h ციკლი:<br>${nextStr}`;
+            }
+            if (enEl) {
+                enEl.innerHTML = `ბოლო სინქრონიზაცია: ${lastStr} · შემდეგი 6h ციკლი:<br>${nextStr}`;
+            }
+        }
+
+        function triggerSixHourSync(force) {
+            const state = loadFeedCycle();
+            const now = Date.now();
+            if (force || !state.lastSync || (now - state.lastSync >= SIX_HOURS_MS)) {
+                saveFeedCycle(now);
+                renderFeedSync(now);
+            } else {
+                renderFeedSync(state.lastSync);
+            }
+        }
+
         function setLang(lang) {
             var kaBox = document.getElementById('lang-ka');
             var enBox = document.getElementById('lang-en');
@@ -771,6 +935,7 @@
                 btnEn.classList.remove('active');
                 document.documentElement.lang = 'ka';
             }
+            renderFeedSync(loadFeedCycle().lastSync);
             renderNews();
         }
 
@@ -860,6 +1025,8 @@
             });
         });
 
+        triggerSixHourSync(false);
+        setInterval(() => triggerSixHourSync(false), SIX_HOURS_MS);
         renderNews();
     </script>
 </body>
